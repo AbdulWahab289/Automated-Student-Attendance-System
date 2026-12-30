@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, photo, tile, logo, avatar %}
+{% block title %}Courses{% endblock %}
+{% block subtitle %}Each course has its own timetable, students and records.{% endblock %}
+{% block content %}
+<div class="grid halves">
+    <section class="card">
+        <div class="card-head"><h2>Your courses</h2></div>
+        <ul class="feed">
+            {% for c in courses %}
+            <li>
+                <span><strong>{{ c.name }}</strong><small class="muted" style="display: block">{{ c.students }} student{{ 's' if c.students != 1 }}{% if c.name == current_course %} &middot; open now{% endif %}</small></span>
+                <span class="row">
+                    <a class="btn secondary small" href="{{ url_for('courses', edit=c.id) }}">Students</a>
+                    {% if c.name != current_course %}
+                    <form method="POST" action="{{ url_for('switch_course') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="course" value="{{ c.id }}"><button type="submit" class="small">Open</button></form>
+                    <form method="POST" action="{{ url_for('delete_course', number=c.id) }}" data-confirm="Delete {{ c.name }} and all its attendance records? Students are kept." data-confirm-label="Delete" data-danger><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="danger small">Delete</button></form>
+                    {% endif %}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+        <form method="POST" action="{{ url_for('add_course') }}" class="row" style="margin-top: 20px">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label class="field"><span>New course</span><input type="text" name="name" id="newCourse" maxlength="100" required></label>
+            <button type="submit">Add course</button>
+        </form>
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>Students in {% for c in courses if c.id == chosen %}{{ c.name }}{% endfor %}</h2></div>
+        {% if everyone %}
+        <form method="POST" action="{{ url_for('course_students', number=chosen) }}" class="form" id="enrolForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <ul class="feed pick">
+                {% for s in everyone %}<li><label class="person">{{ avatar(s[0], s[1]) }}<span>{{ s[1] }}<small>{{ s[2] }}</small></span></label><input type="checkbox" name="student" value="{{ s[0] }}" aria-label="{{ s[1] }}" {% if s[3] %}checked{% endif %}></li>{% endfor %}
+            </ul>
+            <div><button type="submit">Save course list</button></div>
+        </form>
+        {% else %}<p class="muted">No students registered yet.</p>{% endif %}
+    </section>
+</div>
+{% endblock %}

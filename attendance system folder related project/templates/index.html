@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, photo, tile, logo, badge, avatar, meter %}
+{% block title %}Dashboard{% endblock %}
+{% block header %}
+<section class="hero">
+    <div class="hero-text">
+        <p class="kicker">{{ stats.today.strftime('%A, %d %B') }}</p>
+        <h1>Your whole class <em>at a glance.</em></h1>
+        <p>{{ stats.course }} &middot; <span class="pill">{{ stats.day_status }}</span></p>
+        <div class="row">
+            <a class="btn" href="{{ url_for('live_attendance') }}">{{ icon('camera') }}Start attendance</a>
+            <a class="btn secondary" href="{{ url_for('classroom') }}">{{ icon('expand') }}Full room</a>
+        </div>
+    </div>
+    <div class="room" id="room" role="img" aria-label="3D view of the class. Each student's status is listed below."></div>
+    <ul class="tally">
+        <li class="good"><span>Present</span><strong class="num" data-count="present">{{ stats.present }}</strong></li>
+        <li class="warn"><span>Late</span><strong class="num" data-count="late">{{ stats.late }}</strong></li>
+        <li class="bad"><span>Absent</span><strong class="num" data-count="absent">{{ stats.roster|selectattr('status', 'equalto', 'Absent')|list|length }}</strong></li>
+        <li><span>Not yet in</span><strong class="num" data-count="waiting">{{ stats.waiting }}</strong></li>
+        <li><span>Rate</span><strong class="num" {% if stats.percent is not none %}data-count="percent"{% endif %}>{{ '--' if stats.percent is none else stats.percent ~ '%' }}</strong></li>
+        <li><span>Enrolled</span><strong class="num">{{ stats.total_students }}</strong></li>
+    </ul>
+</section>
+{% endblock %}
+{% block content %}
+{% if not stats.roster %}
+<section class="card empty">
+    {{ photo('class') }}<strong>No students yet</strong>
+    Register the first student and they will take a seat in the room above.
+    <div><a class="btn" href="{{ url_for('register_student') }}">Register a student</a></div>
+</section>
+{% else %}
+<div class="grid two-one">
+    <section class="card">
+        <div class="card-head"><h2>Attendance by class day</h2><span class="muted">last {{ stats.trend|length }} classes &middot; dashed line: minimum {{ stats.minimum }}%</span></div>
+        {% if stats.trend %}
+        <div class="chart">
+            <div class="y-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+            <div class="plot">
+                <div class="threshold" style="bottom: {{ stats.minimum }}%"></div>
+                {% for day in stats.trend %}
+                <div class="column" tabindex="0" style="--h: {{ day.percent * 1.9 }}px" aria-label="{{ day.date.strftime('%d %B') }}: {{ day.percent }} percent, {{ day.attended }} of {{ day.total }}">
+                    <span class="tip">{{ day.date.strftime('%d %b') }}: {{ day.percent }}% ({{ day.attended }} of {{ day.total }})</span>
+                    <b style="height: {{ day.percent }}%"></b><em>{{ day.date.strftime('%d %b') }}</em>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <details><summary>Show as a table</summary>
+            <div class="table-wrap"><table><thead><tr><th>Date</th><th>Attended</th><th>Students</th><th>Rate</th></tr></thead><tbody>
+                {% for day in stats.trend %}<tr><td>{{ day.date }}</td><td>{{ day.attended }}</td><td>{{ day.total }}</td><td>{{ day.percent }}%</td></tr>{% endfor %}
+            </tbody></table></div>
+        </details>
+        {% else %}
+        <div class="empty">{{ photo('library') }}<strong>No classes recorded yet</strong>The chart starts after the first attendance.</div>
+        {% endif %}
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>Needs attention</h2><span class="muted">below {{ stats.minimum }}%</span></div>
+        <ul class="feed">
+            {% for student in stats.at_risk %}
+            <li><a class="person" href="{{ url_for('student_profile', student_id=student.id) }}">{{ avatar(student.id, student.name) }}<span>{{ student.name }}<small>{{ student.registration_number }}</small></span></a><span class="badge bad num">{{ student.percent }}%</span></li>
+            {% else %}
+            <li class="empty">{{ photo('graduates') }}<span>Nobody is below the minimum.</span></li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+
+<section class="card">
+    <div class="card-head"><h2>Today's class</h2><span class="muted">Correct a record if the camera missed someone.</span></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Student</th><th>Status</th><th>Time</th><th>Set by hand</th></tr></thead>
+            <tbody>
+                {% for student in stats.roster %}
+                <tr>
+                    <td><a class="person" href="{{ url_for('student_profile', student_id=student.id) }}">{{ avatar(student.id, student.name) }}<span>{{ student.name }}<small>{{ student.registration_number }}</small></span></a></td>
+                    <td>{{ badge(student.status) }}</td>
+                    <td class="num">{{ student.time|clock(student.status) }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('change_status', student_id=student.id) }}" class="row" style="flex-wrap: nowrap">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <input type="hidden" name="date" value="{{ stats.today }}">
+                            <input type="hidden" name="back" value="home">
+                            <select name="status" class="small" aria-label="Status for {{ student.name }}" {% if not student.status %}required{% endif %}>
+                                {% if not student.status %}<option value="" selected disabled>Choose...</option>{% endif %}
+                                {% for value in ['Present', 'Late', 'Absent', 'Excused'] %}<option {% if value == student.status %}selected{% endif %}>{{ value }}</option>{% endfor %}
+                                {% if student.status %}<option value="">Clear record</option>{% endif %}
+                            </select>
+                            <button type="submit" class="secondary small">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/classroom.js') }}"></script>{% endblock %}

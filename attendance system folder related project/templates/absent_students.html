@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, photo, tile, logo, badge, avatar, meter %}
+{% block title %}Absentees{% endblock %}
+{% block subtitle %}{{ course }} &middot; {{ selected_date.strftime('%A, %d %B %Y') }} &middot; {{ day_status }}{% endblock %}
+{% block actions %}
+<form method="GET" class="row">
+    <input type="date" id="absentDate" name="date" value="{{ selected_date }}" aria-label="Date">
+    <button type="submit" class="secondary">Check date</button>
+</form>
+{% endblock %}
+{% block content %}
+<section class="card">
+    {% if reason %}
+    <div class="empty">{{ photo('campus') }}<strong>Not available yet</strong>{{ reason }}</div>
+    {% elif students %}
+    <div class="card-head"><h2>{{ students|length }} without a record</h2>
+        <form method="POST" data-confirm="Record {{ students|length }} student(s) as absent on {{ selected_date }}?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="date" value="{{ selected_date }}">
+            <button type="submit">Record as absent</button>
+        </form>
+    </div>
+    <div class="table-wrap"><table>
+        <thead><tr><th>Student</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for student in students %}
+            <tr><td><a class="person" href="{{ url_for('student_profile', student_id=student[0]) }}">{{ avatar(student[0], student[1]) }}<span>{{ student[1] }}<small>{{ student[2] }}</small></span></a></td><td>{{ badge(none, 'No record') }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}
+    <div class="empty">{{ photo('graduates') }}<strong>Everyone has a record</strong>Nothing left to do for this date.</div>
+    {% endif %}
+</section>
+{% endblock %}

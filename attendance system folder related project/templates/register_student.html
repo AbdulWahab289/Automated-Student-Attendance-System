@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, photo, tile, logo %}
+{% block title %}Register Student{% endblock %}
+{% block subtitle %}{{ needed }} photos: look straight, then turn left, then turn right.{% endblock %}
+{% block content %}
+<ol class="steps">
+    <li id="step1" aria-current="step">Details</li>
+    <li id="step2">Face capture</li>
+    <li id="step3">Finish</li>
+</ol>
+<div class="grid halves">
+    <section class="card">
+        <div class="card-head"><h2>Student details</h2></div>
+        <form id="registrationForm" class="form">
+            <label class="field"><span>Student name</span><input type="text" id="studentName" value="{{ waiting[0] if waiting }}" maxlength="100" autocomplete="off" required></label>
+            <label class="field"><span>Registration number</span><input type="text" id="registrationNumber" value="{{ waiting[1] if waiting }}" {% if waiting %}readonly{% endif %} maxlength="30" pattern="[A-Za-z0-9_\-]+" autocomplete="off" required><small>Letters, numbers, - and _ only.</small></label>
+            <label class="check"><input type="checkbox" id="consent"> The student agrees to have their face photos stored for attendance.</label>
+            <div><button type="submit">{{ icon('camera') }}Start face capture</button></div>
+        </form>
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>Face capture</h2><span class="badge num" id="captureCount">0 / {{ needed }}</span></div>
+        <div class="stage" id="stage">
+            <video id="camera" autoplay playsinline muted></video>
+            <div class="idle" id="idle">{{ icon('camera') }}<span>Good light, one face,<br>about an arm's length away.</span></div>
+            <span class="arrow left" id="arrowLeft" hidden>{{ icon('left') }}</span>
+            <span class="arrow right" id="arrowRight" hidden>{{ icon('right') }}</span>
+            <canvas id="captureCanvas" hidden></canvas>
+        </div>
+        <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+        <h3 id="captureStatus" role="status" style="margin: 12px 0">Fill in the details to begin.</h3>
+        <div class="row">
+            <button type="button" id="registerStudent" disabled>Complete registration</button>
+            <button type="button" id="stopCamera" class="secondary" disabled>Stop camera</button>
+        </div>
+        <p id="message" role="status" style="margin-top: 12px; font-weight: 600"></p>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/register_student.js') }}" data-needed="{{ needed }}"></script>{% endblock %}

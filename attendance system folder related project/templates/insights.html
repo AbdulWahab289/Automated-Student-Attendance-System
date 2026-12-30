@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, photo, tile, logo, avatar %}
+{% block title %}Insights{% endblock %}
+{% block subtitle %}Patterns in {{ current_course }} over {{ data.classes }} classes.{% endblock %}
+{% block content %}
+{% if not data.classes %}
+<section class="card empty">{{ photo('books') }}<strong>Nothing to analyse yet</strong>Patterns appear after the first classes.</section>
+{% else %}
+<div class="grid tiles">
+    {{ tile('Average class', data.average ~ '%', 'attendance', 'pulse') }}
+    {{ tile('On time', data.totals.Present, 'arrivals', 'check', 'good') }}
+    {{ tile('Late', data.totals.Late, 'arrivals', 'clock', 'warn') }}
+    {{ tile('Absences', data.totals.Absent, data.totals.Excused ~ ' excused', 'x', 'bad') }}
+</div>
+<section class="card">
+    <div class="card-head"><h2>Attendance by weekday</h2></div>
+    <ul class="bars">
+        {% for day in data.weekdays %}
+        <li><span>{{ day.name }}<small class="muted">{{ day.classes }} class{{ 'es' if day.classes > 1 }}</small></span><i><b style="width: {{ day.percent }}%"></b></i><strong class="num">{{ day.percent }}%</strong></li>
+        {% endfor %}
+    </ul>
+</section>
+<div class="grid halves">
+    <section class="card">
+        <div class="card-head"><h2>Missed several in a row</h2></div>
+        <ul class="feed">
+            {% for s in data.missing %}<li><a class="person" href="{{ url_for('student_profile', student_id=s.id) }}">{{ avatar(s.id, s.name) }}<span>{{ s.name }}<small>{{ s.registration_number }}</small></span></a><span class="badge bad">{{ s.run }} classes</span></li>
+            {% else %}<li class="empty">{{ photo('graduates') }}<span>Nobody has missed two classes in a row.</span></li>{% endfor %}
+        </ul>
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>Longest attendance streaks</h2></div>
+        <ul class="feed">
+            {% for s in data.streaks %}<li><a class="person" href="{{ url_for('student_profile', student_id=s.id) }}">{{ avatar(s.id, s.name) }}<span>{{ s.name }}<small>{{ 'still going' if s.current == s.run else 'best so far' }}</small></span></a><span class="badge good">{{ s.run }} in a row</span></li>
+            {% else %}<li class="muted">No streaks yet.</li>{% endfor %}
+        </ul>
+    </section>
+</div>
+{% endif %}
+{% endblock %}

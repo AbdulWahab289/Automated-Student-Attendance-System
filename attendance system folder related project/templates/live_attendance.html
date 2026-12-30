@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, photo, tile, logo %}
+{% block title %}Live Attendance{% endblock %}
+{% block subtitle %}Look at the camera, then turn your head when the arrow appears.{% endblock %}
+{% block actions %}
+<label class="check"><input type="checkbox" id="soundToggle" checked> Sound</label>
+<label class="check"><input type="checkbox" id="voiceToggle" checked> Voice greeting</label>
+<form method="POST" action="{{ url_for('kiosk') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="secondary">Kiosk mode</button>
+</form>
+<button type="button" id="startCamera">{{ icon('camera') }}Start camera</button>
+<button type="button" id="stopCamera" class="secondary" disabled>Stop camera</button>
+{% endblock %}
+{% block content %}
+<div class="camera-grid">
+    <div>
+        <div class="stage" id="stage">
+            <video id="camera" autoplay playsinline muted></video>
+            <div class="idle" id="idle">{{ icon('camera') }}<span>The camera is off.<br>Press "Start camera" to begin.</span></div>
+            <div class="face-box" id="faceBox" hidden></div>
+            <span class="arrow left" id="arrowLeft" hidden>{{ icon('left') }}</span>
+            <span class="arrow right" id="arrowRight" hidden>{{ icon('right') }}</span>
+            <div class="success" id="success" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><path d="M30 52l14 14 27-30"/></svg></div>
+            <canvas id="captureCanvas" hidden></canvas>
+        </div>
+        <div class="status-bar" aria-live="assertive">
+            <h2 id="status">Camera is not started.</h2>
+            <p id="studentInfo"></p>
+            <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+        </div>
+    </div>
+    <section class="card">
+        <div class="card-head"><h2>This session</h2><span class="badge num" id="sessionCount">0 marked</span></div>
+        <ul class="feed" id="sessionList"><li class="muted" id="sessionEmpty">Students appear here as they are marked.</li></ul>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/live_attendance.js') }}"></script>{% endblock %}

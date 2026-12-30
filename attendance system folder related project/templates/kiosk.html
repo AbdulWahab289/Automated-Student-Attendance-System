@@ -1,0 +1,60 @@
+{% from "macros.html" import icon, photo, tile, logo %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% include "head.html" %}
+    <title>Kiosk - AttendEase</title>
+</head>
+<body class="kiosk">
+    <header>
+        <span class="brand">{{ logo(52) }}{{ current_course }}</span>
+        <strong class="door-count num" id="doorCount" aria-live="polite"></strong>
+        <div class="row">
+            <label class="check"><input type="checkbox" id="soundToggle" checked> Sound</label>
+            <label class="check"><input type="checkbox" id="voiceToggle" checked> Voice</label>
+            <button type="button" id="fullScreen" class="light">Full screen</button>
+            <button type="button" id="openExit" class="light">{{ icon('out') }}Exit</button>
+        </div>
+    </header>
+    <main>
+        <div class="stage" id="stage">
+            <video id="camera" autoplay playsinline muted></video>
+            <div class="idle" id="idle">{{ icon('camera') }}<span>Press "Start camera" to open the door screen.</span></div>
+            <div class="face-box" id="faceBox" hidden></div>
+            <span class="arrow left" id="arrowLeft" hidden>{{ icon('left') }}</span>
+            <span class="arrow right" id="arrowRight" hidden>{{ icon('right') }}</span>
+            <div class="success" id="success" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><path d="M30 52l14 14 27-30"/></svg></div>
+            <canvas id="captureCanvas" hidden></canvas>
+        </div>
+        <div class="status-bar" aria-live="assertive">
+            <h2 id="status">Camera is not started.</h2>
+            <p id="studentInfo"></p>
+            <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+        </div>
+        <div class="row">
+            <button type="button" id="startCamera" class="amber">{{ icon('camera') }}Start camera</button>
+            <button type="button" id="stopCamera" class="light" disabled>Stop camera</button>
+        </div>
+        <ul class="feed door-feed" id="sessionList"><li class="sr-only" id="sessionEmpty">Nobody yet.</li></ul>
+        <span class="sr-only" id="sessionCount"></span>
+    </main>
+    <dialog id="exitDialog" {% if get_flashed_messages() %}data-open{% endif %} aria-labelledby="exitTitle">
+        <h2 id="exitTitle">Leave kiosk mode</h2>
+        {% for message in get_flashed_messages() %}<p class="notice" role="alert">{{ message }}</p>{% endfor %}
+        <form method="POST" action="{{ url_for('exit_kiosk') }}" class="form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label class="field"><span>Administrator password</span><input type="password" name="password" id="exitPassword" required></label>
+            <div class="row"><button type="button" class="secondary" id="cancelExit">Cancel</button><button type="submit">Leave</button></div>
+        </form>
+    </dialog>
+    <script src="{{ url_for('static', filename='js/live_attendance.js') }}"></script>
+    <script>
+        const exit = document.getElementById("exitDialog");
+        document.getElementById("openExit").addEventListener("click", () => exit.showModal());
+        document.getElementById("cancelExit").addEventListener("click", () => exit.close());
+        if (exit.hasAttribute("data-open")) exit.showModal();
+        document.getElementById("fullScreen").addEventListener("click", () =>
+            document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+    </script>
+</body>
+</html>

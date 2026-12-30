@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, photo, tile, logo, badge %}
+{% block title %}Classroom{% endblock %}
+{% block subtitle %}{{ current_course }}: each seat lights up as a student is marked. Drag to turn the room.{% endblock %}
+{% block actions %}<a class="btn" href="{{ url_for('live_attendance') }}">{{ icon('camera') }}Start attendance</a>{% endblock %}
+{% block content %}
+<section class="card">
+    <div class="card-head">
+        <h2 id="roomCount" aria-live="polite">Loading the class...</h2>
+        <div class="row">{% for status in ['Present', 'Late', 'Excused', 'Absent'] %}{{ badge(status) }}{% endfor %}{{ badge(none, 'Not yet') }}</div>
+    </div>
+    <div class="room tall" id="room" role="img" aria-label="3D view of the class. The same information is listed below."></div>
+    <details open><summary>Seat list</summary><ul class="seats" id="seatList"></ul></details>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/classroom.js') }}"></script>{% endblock %}

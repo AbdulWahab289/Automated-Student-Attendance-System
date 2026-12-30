@@ -1,0 +1,12 @@
+How to start
+1. Install Python 3.12 or newer and Docker Desktop. Start Docker Desktop.
+2. Extract this zip, for example to C:\attendance-project
+3. Open PowerShell in the local-setup folder and run these once:
+   python -m venv venv
+   .\venv\Scripts\python.exe -m pip install -r "..\attendance system folder related project\requirements.txt"
+4. Start the app:
+   powershell -ExecutionPolicy Bypass -File run.ps1
+5. Open http://127.0.0.1:5000  The password is in local-setup\admin-password.txt
+
+In the PDF guide, skip "On the old laptop": this zip already has what you need.
+No students or face photos are included, so register them again (or restore a backup).

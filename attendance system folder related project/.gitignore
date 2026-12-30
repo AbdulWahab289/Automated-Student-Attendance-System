@@ -1,0 +1,20 @@
+venv/
+__pycache__/
+*.pyc
+.env
+*.log
+attendance_log.txt
+*.csv
+
+# Private: face photos, anything built from them, and personal test results
+dataset/
+dataset_sface/
+backup_*/
+# backups made by the app hold names and face photos
+backup_before_restore_*.zip
+attendease_backup_*.zip
+trained_model/
+sface_results.txt
+*.pkl
+*.npz
+*.bak

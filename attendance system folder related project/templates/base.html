@@ -1,0 +1,91 @@
+{% from "macros.html" import icon, photo, tile, logo, badge, avatar, meter %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% include "head.html" %}
+    <title>{% block title %}AttendEase{% endblock %} - AttendEase</title>
+</head>
+<body>
+    <a class="skip" href="#content">Skip to content</a>
+    <div class="topbar">
+        <span class="brand">{{ logo(40) }}AttendEase</span>
+        <button type="button" class="ghost" id="menuButton" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">{{ icon('menu') }}</button>
+    </div>
+    <aside class="sidebar" id="sidebar">
+        <span class="brand">{{ logo(40) }}AttendEase</span>
+        {% if courses %}
+        <form method="POST" action="{{ url_for('switch_course') }}" class="course-switch">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="courseSelect">Course</label>
+            <select name="course" id="courseSelect">
+                {% for c in courses %}<option value="{{ c.id }}" {% if c.name == current_course %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+            </select>
+            <a href="{{ url_for('courses') }}">Manage courses</a>
+        </form>
+        {% endif %}
+        <nav aria-label="Main">
+            {% for endpoint, label, glyph, pages in [
+                ('home', 'Dashboard', 'grid', ['home', 'classroom']),
+                ('live_attendance', 'Live attendance', 'camera', ['live_attendance']),
+                ('students', 'Students', 'users', ['students', 'student_profile', 'register_student']),
+                ('attendance_reports', 'Reports', 'report', ['attendance_reports', 'insights', 'absent_students']),
+                ('settings', 'Settings', 'settings', ['settings', 'courses', 'data'])] %}
+            <a href="{{ url_for(endpoint) }}" {% if request.endpoint in pages %}aria-current="page"{% endif %}>{{ icon(glyph) }}<span>{{ label }}</span></a>
+            {% endfor %}
+        </nav>
+        <div class="side-foot">
+            <button type="button" class="ghost" id="themeToggle">{{ icon('theme') }}Light or dark</button>
+            <form method="POST" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="ghost">{{ icon('out') }}Sign out</button>
+            </form>
+        </div>
+    </aside>
+
+    <main id="content">
+        {% block header %}
+        {% set pictures = {'live_attendance': 'live', 'students': 'students', 'register_student': 'register',
+                           'attendance_reports': 'reports', 'insights': 'insights', 'absent_students': 'absent', 'classroom': 'absent',
+                           'settings': 'settings', 'courses': 'courses', 'data': 'data'} %}
+        <header class="banner">
+            {% if request.endpoint in pictures %}<img class="cover" src="{{ url_for('static', filename='img/photos/' ~ pictures[request.endpoint] ~ '.webp') }}" alt="">{% endif %}
+            <div class="banner-text">
+                <h1>{% block heading %}{{ self.title() }}{% endblock %}</h1>
+                <p>{% block subtitle %}{% endblock %}</p>
+            </div>
+            <div class="row">{% block actions %}{% endblock %}</div>
+        </header>
+        {% endblock %}
+        {% for group in [[('attendance_reports', 'Attendance'), ('insights', 'Insights'), ('absent_students', 'Absentees')],
+                         [('settings', 'Timetable and rules'), ('courses', 'Courses'), ('data', 'Import and backup')]] %}
+        {% if request.endpoint in group|map('first') %}
+        <nav class="tabs" aria-label="Section">
+            {% for endpoint, label in group %}<a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+        </nav>
+        {% endif %}
+        {% endfor %}
+        {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <div class="toasts" aria-live="polite">
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="toast {{ category }}" role="status">
+            <span>{{ message }}</span>
+            <button type="button" class="ghost" data-dismiss aria-label="Dismiss">{{ icon('x') }}</button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+        <h2 id="confirmTitle">Are you sure?</h2>
+        <p id="confirmText"></p>
+        <form method="dialog" class="row">
+            <button value="cancel" class="secondary">Cancel</button>
+            <button value="ok" id="confirmOk">Confirm</button>
+        </form>
+    </dialog>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

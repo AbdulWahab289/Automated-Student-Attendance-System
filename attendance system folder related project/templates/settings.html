@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, photo, tile, logo %}
+{% block title %}Settings{% endblock %}
+{% block subtitle %}Timetable, rules and holidays for {{ settings.course_name }}.{% endblock %}
+{% block content %}
+<form method="POST" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <section class="card">
+        <div class="card-head"><h2>Course and lecture days</h2></div>
+        <div class="form">
+            <div class="fields"><label class="field"><span>Course name</span><input type="text" id="course" name="course_name" maxlength="100" value="{{ settings.course_name }}" required></label></div>
+            <fieldset style="border: 0"><legend style="font-weight: 600; font-size: 13px; margin-bottom: 8px">Lecture days</legend>
+                <div class="day-picker">
+                    {% for day in weekdays %}
+                    <label><input type="checkbox" name="lecture_days" value="{{ day }}" {% if day in settings.lecture_days.split(',') %}checked{% endif %}><span>{{ day }}</span></label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+        </div>
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>Times and rules</h2></div>
+        <div class="fields">
+            <label class="field"><span>Lecture start time</span><input type="time" id="start" name="lecture_start_time" value="{{ settings.lecture_start_time }}"><small>Leave empty to never mark "Late".</small></label>
+            <label class="field"><span>Late after (minutes)</span><input type="number" id="late" name="late_after" min="0" max="180" value="{{ settings.late_after }}" required><small>Counted from the start time.</small></label>
+            <label class="field"><span>Lecture ending time</span><input type="time" id="end" name="lecture_end_time" value="{{ settings.lecture_end_time }}" required><small>Absentees can be recorded after this.</small></label>
+            <label class="field"><span>Grace period (minutes)</span><input type="number" id="grace" name="grace_period" min="0" max="180" value="{{ settings.grace_period }}" required><small>Added to the ending time.</small></label>
+            <label class="field"><span>Minimum attendance (%)</span><input type="number" id="minimum" name="min_attendance" min="0" max="100" value="{{ settings.min_attendance }}" required><small>Students below this are flagged.</small></label>
+        </div>
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>Add a holiday or extra class</h2><span class="muted">optional</span></div>
+        <div class="fields">
+            <label class="field"><span>Date</span><input type="date" id="school_date" name="school_date"></label>
+            <label class="field"><span>Status</span><select id="day_status" name="day_status">
+                <option value="Working">Working day (class held)</option><option value="Holiday">Holiday</option></select></label>
+            <label class="check"><input type="checkbox" name="this_course_only"> Only for this course</label>
+        </div>
+    </section>
+    <div><button type="submit">Save settings</button></div>
+</form>
+
+<section class="card" style="margin-top: 18px">
+    <div class="card-head"><h2>Saved dates</h2></div>
+    {% if school_days %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Status</th><th>Applies to</th></tr></thead>
+        <tbody>{% for day in school_days %}<tr><td>{{ day[0].strftime('%a, %d %b %Y') }}</td><td><span class="badge {{ 'good' if day[1] == 'Working' else 'late' }}">{{ day[1] }}</span></td><td class="muted">{{ 'This course' if day[2] else 'Every course' }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="muted">No holidays or extra classes saved.</p>{% endif %}
+</section>
+{% endblock %}

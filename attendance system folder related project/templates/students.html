@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, photo, tile, logo, badge, avatar, meter %}
+{% block title %}Students{% endblock %}
+{% block subtitle %}{{ students|length }} enrolled. Open a student to see their history.{% endblock %}
+{% block actions %}<a class="btn secondary" href="{{ url_for('data') }}">{{ icon('download') }}Import a list</a><a class="btn" href="{{ url_for('register_student') }}">{{ icon('add') }}Register student</a>{% endblock %}
+{% block content %}
+<section class="card">
+    {% if students %}
+    <div class="card-head">
+        <input type="search" id="studentSearch" placeholder="Search by name or number" aria-label="Search students">
+        <div class="chips" role="group" aria-label="Filter">
+            <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-filter="risk" aria-pressed="false">Needs attention</button>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table id="studentsTable">
+            <thead><tr><th>Student</th><th>Attendance</th><th>Classes</th><th>Late</th><th>Absent</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+                {% for student in students %}
+                <tr data-search="{{ (student.name ~ ' ' ~ student.registration_number)|lower }}" data-risk="{{ 'yes' if student.at_risk else 'no' }}">
+                    <td><a class="person" href="{{ url_for('student_profile', student_id=student.id) }}">{{ avatar(student.id, student.name) }}<span>{{ student.name }}<small>{{ student.registration_number }}{% if not student.has_face %} &middot; no face yet{% endif %}</small></span></a></td>
+                    <td>{{ meter(student.percent, student.at_risk) }}</td>
+                    <td class="num">{{ student.classes }}</td>
+                    <td class="num">{{ student.Late }}</td>
+                    <td class="num">{{ student.Absent }}</td>
+                    <td><a class="btn secondary small" href="{{ url_for('student_profile', student_id=student.id) }}">Open</a>
+                        {% if not student.has_face %}<a class="btn small" href="{{ url_for('register_student', student=student.id) }}">Capture face</a>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="empty" id="noMatch" hidden>No student matches.</p>
+    {% else %}
+    <div class="empty">{{ photo('class') }}<strong>No students registered yet</strong>Registration takes about half a minute per student.
+        <div><a class="btn" href="{{ url_for('register_student') }}">Register a student</a></div></div>
+    {% endif %}
+</section>
+{% endblock %}

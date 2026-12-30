@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, photo, tile, logo, badge, avatar, meter %}
+{% block title %}Reports{% endblock %}
+{% block subtitle %}{{ start.strftime('%d %b %Y') }} to {{ end.strftime('%d %b %Y') }}{% endblock %}
+{% block actions %}
+<a class="btn" href="{{ url_for('report_pdf', **{'from': start.isoformat(), 'to': end.isoformat()}) }}">{{ icon('download') }}PDF class sheet</a>
+<a class="btn secondary" href="{{ url_for('export_attendance', view=view, **{'from': start.isoformat(), 'to': end.isoformat()}) }}">{{ icon('download') }}Export this view (CSV)</a>
+<a class="btn secondary" href="{{ url_for('export_attendance') }}">{{ icon('download') }}Export all (CSV)</a>
+{% endblock %}
+{% block content %}
+<section class="card">
+    <div class="card-head">
+        <div class="chips">
+            {% for label, first in [('Today', today), ('7 days', week), ('30 days', month)] %}
+            <a href="{{ url_for('attendance_reports', view=view, **{'from': first.isoformat(), 'to': today.isoformat()}) }}" {% if start == first and end == today %}aria-current="true"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </div>
+        <form method="GET" class="row">
+            <input type="hidden" name="view" value="{{ view }}">
+            <label class="field"><span>From</span><input type="date" name="from" value="{{ start }}"></label>
+            <label class="field"><span>To</span><input type="date" name="to" value="{{ end }}"></label>
+            <button type="submit">Apply</button>
+        </form>
+    </div>
+</section>
+<section class="card">
+    <div class="card-head">
+        <div class="chips">
+            {% for key, label in [('records', 'Every record'), ('summary', 'Per student')] %}
+            <a href="{{ url_for('attendance_reports', view=key, **{'from': start.isoformat(), 'to': end.isoformat()}) }}" {% if view == key %}aria-current="true"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </div>
+        <span class="muted">{{ records|length }} records</span>
+    </div>
+    {% if view == 'summary' and summaries %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Student</th><th>Attendance</th><th>Classes</th><th>Present</th><th>Late</th><th>Absent</th><th>Excused</th></tr></thead>
+        <tbody>
+            {% for s in summaries %}
+            <tr><td><a class="person" href="{{ url_for('student_profile', student_id=s.id) }}">{{ avatar(s.id, s.name) }}<span>{{ s.name }}<small>{{ s.registration_number }}</small></span></a></td>
+                <td>{{ meter(s.percent, s.at_risk) }}</td><td class="num">{{ s.classes }}</td><td class="num">{{ s.Present }}</td><td class="num">{{ s.Late }}</td><td class="num">{{ s.Absent }}</td><td class="num">{{ s.Excused }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    {% elif view == 'records' and records %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Student</th><th>Time</th><th>Status</th><th>Recorded by</th></tr></thead>
+        <tbody>
+            {% for r in records %}
+            <tr><td>{{ r[3].strftime('%d %b %Y') }}</td>
+                <td><a class="person" href="{{ url_for('student_profile', student_id=r[0]) }}">{{ avatar(r[0], r[1]) }}<span>{{ r[1] }}<small>{{ r[2] }}</small></span></a></td>
+                <td class="num">{{ r[4]|clock(r[5]) }}</td><td>{{ badge(r[5]) }}</td><td class="muted">{{ 'Camera' if r[6] == 'Face' else 'Teacher' }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}
+    <div class="empty">{{ photo('library') }}<strong>Nothing to show for these dates</strong>Choose a longer period.</div>
+    {% endif %}
+</section>
+{% endblock %}

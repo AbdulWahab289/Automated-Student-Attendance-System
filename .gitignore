@@ -1,0 +1,27 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.log
+
+# Environment and passwords
+.env
+.env.*
+mysql-password.txt
+admin-password.txt
+
+# Private student data
+dataset/
+dataset_sface/
+backup_*/
+*.csv
+*.pkl
+*.npz
+*.bak
+
+# Database backups and private dumps
+*.sql
+
+# Local files
+.DS_Store
+Thumbs.db
