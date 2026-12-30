@@ -3,6 +3,7 @@
 ![MySQL](https://img.shields.io/badge/Database-MySQL-orange)
 ![OpenCV](https://img.shields.io/badge/Computer_Vision-OpenCV-green)
 ![GitHub](https://img.shields.io/badge/Hosted_on-GitHub-black)
+![Automated Student Attendance System](attendance%20system%20folder%20related%20project/docs/screenshots/dashboard.png)
 # Automated Student Attendance System
 
 A Python-based Automated Student Attendance System designed to simplify student attendance management using face recognition.
